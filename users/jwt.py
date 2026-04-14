@@ -17,12 +17,12 @@ class CustomTokenObtainPairSerializer(serializers.Serializer):
 
         if user is None:
             raise serializers.ValidationError("Неверный логин или пароль")
-        
+
         if not user.is_active:
             raise serializers.ValidationError("Аккаунт деактивирован")
 
         refresh = RefreshToken.for_user(user)
-        
+
         return {
             'refresh': str(refresh),
             'access': str(refresh.access_token),

@@ -1,5 +1,6 @@
 from .models import UserRole, RolePermission
 
+
 def has_permission(user, resource, action):
     roles = UserRole.objects.filter(user=user).values_list('role', flat=True)
 

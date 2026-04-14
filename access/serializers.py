@@ -24,9 +24,15 @@ class PermissionSerializer(serializers.ModelSerializer):
 
 
 class RolePermissionDetailSerializer(serializers.ModelSerializer):
-    role_name = serializers.CharField(source='role.name', read_only=True)
-    resource_name = serializers.CharField(source='resource.name', read_only=True)
-    action = serializers.CharField(source='permission.action', read_only=True)
+    role_name = serializers.CharField(
+        source='role.name', read_only=True
+    )
+    resource_name = serializers.CharField(
+        source='resource.name', read_only=True
+    )
+    action = serializers.CharField(
+        source='permission.action', read_only=True
+    )
 
     class Meta:
         model = RolePermission

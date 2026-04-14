@@ -14,6 +14,7 @@ from .permissions import IsAdminCustom
 
 User = get_user_model()
 
+
 class OrdersView(APIView):
     permission_classes = [IsAuthenticated]
 
@@ -21,7 +22,7 @@ class OrdersView(APIView):
         # Суперюзеры имеют доступ без проверки прав
         if request.user.is_superuser:
             return Response({"orders": ["order1", "order2"]})
-            
+
         if not has_permission(request.user, "orders", "read"):
             return Response({"detail": "Forbidden"}, status=403)
 
@@ -98,12 +99,12 @@ class UserRoleListView(APIView):
     def get(self, request):
         """Получить роли текущего пользователя или другого (для админа)"""
         user_id = request.query_params.get('user_id')
-        
+
         if user_id and request.user.is_superuser:
             user_roles = UserRole.objects.filter(user_id=user_id)
         else:
             user_roles = UserRole.objects.filter(user=request.user)
-        
+
         serializer = UserRoleSerializer(user_roles, many=True)
         return Response(serializer.data)
 
@@ -132,10 +133,18 @@ class AssignRoleView(APIView):
             )
 
             if created:
-                return Response({"detail": "Role assigned"}, status=status.HTTP_201_CREATED)
+                return Response(
+                    {"detail": "Role assigned"},
+                    status=status.HTTP_201_CREATED
+                )
             else:
-                return Response({"detail": "Role already assigned"}, status=status.HTTP_200_OK)
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+                return Response(
+                    {"detail": "Role already assigned"},
+                    status=status.HTTP_200_OK
+                )
+        return Response(
+            serializer.errors, status=status.HTTP_400_BAD_REQUEST
+        )
 
 
 class AssignPermissionView(APIView):
@@ -150,22 +159,38 @@ class AssignPermissionView(APIView):
             permission_id = serializer.validated_data['permission_id']
 
             if not Role.objects.filter(id=role_id).exists():
-                return Response({"detail": "Role not found"}, status=404)
+                return Response(
+                    {"detail": "Role not found"}, status=404
+                )
 
             if not Resource.objects.filter(id=resource_id).exists():
-                return Response({"detail": "Resource not found"}, status=404)
+                return Response(
+                    {"detail": "Resource not found"}, status=404
+                )
 
             if not Permission.objects.filter(id=permission_id).exists():
-                return Response({"detail": "Permission not found"}, status=404)
+                return Response(
+                    {"detail": "Permission not found"}, status=404
+                )
 
-            role_permission, created = RolePermission.objects.get_or_create(
-                role_id=role_id,
-                resource_id=resource_id,
-                permission_id=permission_id
+            role_permission, created = (
+                RolePermission.objects.get_or_create(
+                    role_id=role_id,
+                    resource_id=resource_id,
+                    permission_id=permission_id
+                )
             )
 
             if created:
-                return Response({"detail": "Permission assigned"}, status=status.HTTP_201_CREATED)
+                return Response(
+                    {"detail": "Permission assigned"},
+                    status=status.HTTP_201_CREATED
+                )
             else:
-                return Response({"detail": "Permission already assigned"}, status=status.HTTP_200_OK)
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+                return Response(
+                    {"detail": "Permission already assigned"},
+                    status=status.HTTP_200_OK
+                )
+        return Response(
+            serializer.errors, status=status.HTTP_400_BAD_REQUEST
+        )

@@ -153,10 +153,6 @@ Authorization: Bearer <ACCESS_TOKEN>
 
 ## 🎯 RBAC API (только для администраторов)
 
----
-
-## 🎯 RBAC API (только для администраторов)
-
 ### Получить все роли
 
 ```http
@@ -359,6 +355,7 @@ python manage.py runserver
 ---
 
 ## 👨‍💻 Author
+Абрамов Андрей   2026
 
 Django DRF RBAC test project  
 Custom authentication and authorization system

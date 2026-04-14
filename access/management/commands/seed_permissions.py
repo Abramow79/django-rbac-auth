@@ -19,16 +19,26 @@ class Command(BaseCommand):
         self.stdout.write('✅ Роли: admin, user, viewer')
 
         # Создание ресурсов
-        orders_resource, _ = Resource.objects.get_or_create(name='orders')
-        reports_resource, _ = Resource.objects.get_or_create(name='reports')
-        admin_panel_resource, _ = Resource.objects.get_or_create(name='admin_panel')
+        orders_resource, _ = Resource.objects.get_or_create(
+            name='orders'
+        )
+        reports_resource, _ = Resource.objects.get_or_create(
+            name='reports'
+        )
+        admin_panel_resource, _ = Resource.objects.get_or_create(
+            name='admin_panel'
+        )
 
-        self.stdout.write('✅ Ресурсы: orders, reports, admin_panel')
+        self.stdout.write(
+            '✅ Ресурсы: orders, reports, admin_panel'
+        )
 
         # Создание действий
         read_perm, _ = Permission.objects.get_or_create(action='read')
         write_perm, _ = Permission.objects.get_or_create(action='write')
-        delete_perm, _ = Permission.objects.get_or_create(action='delete')
+        delete_perm, _ = Permission.objects.get_or_create(
+            action='delete'
+        )
         manage_perm, _ = Permission.objects.get_or_create(action='manage')
 
         self.stdout.write('✅ Действия: read, write, delete, manage')
@@ -39,13 +49,13 @@ class Command(BaseCommand):
             (admin_role, orders_resource, manage_perm),
             (admin_role, reports_resource, manage_perm),
             (admin_role, admin_panel_resource, manage_perm),
-            
+
             # User - может читать и писать заказы и отчеты
             (user_role, orders_resource, read_perm),
             (user_role, orders_resource, write_perm),
             (user_role, reports_resource, read_perm),
             (user_role, reports_resource, write_perm),
-            
+
             # Viewer - может только читать
             (viewer_role, orders_resource, read_perm),
             (viewer_role, reports_resource, read_perm),
@@ -63,8 +73,12 @@ class Command(BaseCommand):
         # Назначение ролей суперюзеру (если существует)
         superuser = User.objects.filter(is_superuser=True).first()
         if superuser:
-            UserRole.objects.get_or_create(user=superuser, role=admin_role)
-            self.stdout.write(f'✅ Суперюзер {superuser.email} получил роль admin')
+            UserRole.objects.get_or_create(
+                user=superuser, role=admin_role
+            )
+            self.stdout.write(
+                f'✅ Суперюзер {superuser.email} получил роль admin'
+            )
         else:
             self.stdout.write('⚠️  Суперюзер не найден')
 
