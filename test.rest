@@ -1,0 +1,173 @@
+### Переменные
+@host = http://127.0.0.1:8000
+@adminEmail = admin@system.com
+@adminPassword = admin123
+@testEmail = testuser@mail.com
+@testPassword = test12345
+
+### ==================== РЕГИСТРАЦИЯ ====================
+
+### 1. Регистрация нового пользователя
+POST {{host}}/register/
+Content-Type: application/json
+
+{
+  "username": "{{testEmail}}",
+  "password": "{{testPassword}}",
+  "password_confirm": "{{testPassword}}",
+  "first_name": "Ivan",
+  "last_name": "Petrov"
+}
+
+### ==================== АУТЕНТИФИКАЦИЯ ====================
+
+### 2. Логин администратора
+# @name admin_login
+POST {{host}}/login/
+Content-Type: application/json
+
+{
+  "username": "{{adminEmail}}",
+  "password": "{{adminPassword}}"
+}
+
+### 3. Логин обычного пользователя
+# @name user_login
+POST {{host}}/login/
+Content-Type: application/json
+
+{
+  "username": "{{testEmail}}",
+  "password": "{{testPassword}}"
+}
+
+### ==================== ПРОФИЛЬ ПОЛЬЗОВАТЕЛЯ ====================
+
+### 4. Получить профиль (требует JWT)
+GET {{host}}/profile/
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+# Замени на реальный токен из responses выше
+
+### 5. Обновить профиль
+PUT {{host}}/profile/
+Authorization: Bearer <ACCESS_TOKEN>
+Content-Type: application/json
+
+{
+  "first_name": "John",
+  "last_name": "Doe"
+}
+
+### 6. Изменить пароль
+POST {{host}}/change-password/
+Authorization: Bearer <ACCESS_TOKEN>
+Content-Type: application/json
+
+{
+  "old_password": "{{testPassword}}",
+  "new_password": "newpass123",
+  "new_password_confirm": "newpass123"
+}
+
+### 7. Удалить аккаунт (мягко)
+DELETE {{host}}/profile/
+Authorization: Bearer <ACCESS_TOKEN>
+
+### ==================== ЗАЩИЩЕННЫЕ ЭНДПОИНТЫ ====================
+
+### 8. Получить заказы (требует JWT и прав)
+GET {{host}}/orders/
+Authorization: Bearer <ACCESS_TOKEN>
+
+### 9. Попытка доступа без прав (403)
+GET {{host}}/orders/
+Authorization: Bearer <USER_WITHOUT_PERMISSIONS_TOKEN>
+
+### ==================== RBAC УПРАВЛЕНИЕ (только для админа) ====================
+
+### 10. Получить все роли
+GET {{host}}/roles/
+Authorization: Bearer <ADMIN_TOKEN>
+
+### 11. Создать новую роль
+POST {{host}}/roles/create/
+Authorization: Bearer <ADMIN_TOKEN>
+Content-Type: application/json
+
+{
+  "name": "moderator"
+}
+
+### 12. Получить все ресурсы
+GET {{host}}/resources/
+Authorization: Bearer <ADMIN_TOKEN>
+
+### 13. Получить все действия (permissions)
+GET {{host}}/permissions/
+Authorization: Bearer <ADMIN_TOKEN>
+
+### 14. Получить все разрешения ролей
+GET {{host}}/role-permissions/
+Authorization: Bearer <ADMIN_TOKEN>
+
+### 15. Получить разрешения конкретной роли
+GET {{host}}/role-permissions/?role_id=2
+Authorization: Bearer <ADMIN_TOKEN>
+
+### 16. Получить роли пользователя
+GET {{host}}/user-roles/?user_id=2
+Authorization: Bearer <ADMIN_TOKEN>
+
+### 17. Назначить роль пользователю
+POST {{host}}/assign-role/
+Authorization: Bearer <ADMIN_TOKEN>
+Content-Type: application/json
+
+{
+  "user_id": 2,
+  "role_id": 2
+}
+
+### 18. Выдать разрешение роли
+POST {{host}}/assign-permission/
+Authorization: Bearer <ADMIN_TOKEN>
+Content-Type: application/json
+
+{
+  "role_id": 2,
+  "resource_id": 1,
+  "permission_id": 1
+}
+
+### ==================== ТЕСТИРОВАНИЕ ОШИБОК ====================
+
+### 19. 401 - Нет авторизации
+GET {{host}}/orders/
+
+### 20. 401 - Неверный токен
+GET {{host}}/orders/
+Authorization: Bearer invalid_token_xyz
+
+### 21. 403 - Недостаточно прав
+GET {{host}}/orders/
+Authorization: Bearer <VIEWER_TOKEN>
+
+### 22. 400 - Неверные данные при логине
+POST {{host}}/login/
+Content-Type: application/json
+
+{
+  "username": "wrong@mail.com",
+  "password": "wrongpass"
+}
+
+### 23. 400 - Пароли не совпадают при регистрации
+POST {{host}}/register/
+Content-Type: application/json
+
+{
+  "username": "newuser@mail.com",
+  "password": "pass123",
+  "password_confirm": "different123",
+  "first_name": "Test"
+}

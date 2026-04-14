@@ -1,0 +1,13 @@
+# Backend dependencies
+Django==5.2.13
+djangorestframework==3.14.0
+djangorestframework-simplejwt==5.3.2
+psycopg2-binary==2.9.11
+
+# Testing
+pytest==7.4.3
+pytest-django==4.7.0
+pytest-cov==4.1.0
+
+# Additional tools
+python-dotenv==1.0.0
